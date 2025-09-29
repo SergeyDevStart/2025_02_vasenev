@@ -6,8 +6,9 @@ public class App {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         Validator validator = new Validator();
-        int value = validator.valueCheck(scanner);
-        TablePrinter tablePrinter = new TablePrinter(value);
+        Parser parser = new Parser();
+        InputService service = new InputService(scanner, validator, parser);
+        TablePrinter tablePrinter = new TablePrinter(service.getValue());
         tablePrinter.printTable();
     }
 }
