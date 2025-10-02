@@ -1,5 +1,6 @@
 package ru.task1;
 
+import java.util.Optional;
 import java.util.Scanner;
 
 public class InputService {
@@ -17,12 +18,12 @@ public class InputService {
         while (true) {
             System.out.print("Введите число от 1 до 32: ");
             String input = scanner.nextLine();
-            try {
-                int value = parser.parse(input);
-                validator.valueCheck(value);
-                return value;
-            } catch (IllegalArgumentException e) {
-                System.out.println(e.getMessage());
+            Optional<Integer> optionalValue = parser.parse(input);
+            if (optionalValue.isPresent()) {
+                int result = optionalValue.get();
+                if (validator.valueCheck(result)) {
+                    return result;
+                }
             }
         }
     }

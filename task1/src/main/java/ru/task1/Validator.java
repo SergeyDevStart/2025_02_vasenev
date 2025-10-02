@@ -1,9 +1,11 @@
 package ru.task1;
 
 public class Validator {
-    public void valueCheck(int value) {
-        if (value < 1 || value > 32) {
-            throw new IllegalArgumentException("Число должно быть в диапазоне от 1 до 32.");
+    public boolean valueCheck(int value) {
+        boolean valid = value > 0 && value < 33;
+        if (!valid) {
+            System.out.println("Число должно быть в диапазоне от 1 до 32.");
         }
+        return valid;
     }
 }

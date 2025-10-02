@@ -4,10 +4,12 @@ public class TablePrinter {
     private final int size;
     private final int cellWidth;
     private final String separator;
+    private final int builderCapacity;
 
     public TablePrinter(int size) {
         this.size = size;
         this.cellWidth = String.valueOf(size * size).length();
+        this.builderCapacity = 3 + (cellWidth + 1) * size;
         this.separator = buildSeparator();
     }
 
@@ -21,40 +23,45 @@ public class TablePrinter {
     }
 
     private void printHeader() {
-        System.out.print("  |");
-        for (int i = 1; i <= size; i++) {
-            System.out.print(printCell(i, cellWidth));
-            if (i < size) {
-                System.out.print("|");
-            }
+        StringBuilder sb = new StringBuilder(builderCapacity);
+        sb.append("  |");
+        for (int i = 1; i < size; i++) {
+            printPadding(sb, i, cellWidth);
+            sb.append(i).append("|");
         }
-        System.out.println();
+        printPadding(sb, size, cellWidth);
+        sb.append(size);
+        System.out.println(sb);
     }
 
     private void printRow(int value) {
-        System.out.print(printCell(value, 2) + "|");
-        for (int i = 1; i <= size; i++) {
-            System.out.print(printCell(i * value, cellWidth));
-            if (i < size) {
-                System.out.print("|");
-            }
+        StringBuilder sb = new StringBuilder(builderCapacity);
+        printPadding(sb, value, 2);
+        sb.append(value).append("|");
+        for (int i = 1; i < size; i++) {
+            printPadding(sb, i * value, cellWidth);
+            sb.append(i * value).append("|");
         }
-        System.out.println();
+        printPadding(sb, size * value, cellWidth);
+        sb.append(size * value);
+        System.out.println(sb);
     }
 
-    private String printCell(int number, int width) {
+    private void printPadding(StringBuilder sb, int number, int width) {
         String value = String.valueOf(number);
         int space = width - value.length();
-        return space > 0 ? " ".repeat(space) + value : value;
+        if (space > 0) {
+            sb.repeat(' ', space);
+        }
     }
 
     private String buildSeparator() {
-        StringBuilder sb = new StringBuilder();
+        StringBuilder sb = new StringBuilder(builderCapacity);
         sb.append("--+");
         for (int i = 1; i < size; i++) {
-            sb.append("-".repeat(cellWidth)).append("+");
+            sb.repeat('-', cellWidth).append('+');
         }
-        sb.append("-".repeat(cellWidth));
+        sb.repeat('-', cellWidth);
         return sb.toString();
     }
 }

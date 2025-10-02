@@ -1,15 +1,17 @@
 package ru.task1;
 
+import java.util.Optional;
+
 public class Parser {
-    public Integer parse(String input) {
-        int result;
-        if (input == null || input.trim().isEmpty()) {
-            throw new IllegalArgumentException("Ввод не должен быть пустым.");
+    public Optional<Integer> parse(String input) {
+        Optional<Integer> result = Optional.empty();
+        if (input == null) {
+            return result;
         }
         try {
-            result = Integer.parseInt(input.trim());
+            result =  Optional.of(Integer.parseInt(input.trim()));
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Введите целое число.");
+            System.out.println("Введите целое число.");
         }
         return result;
     }
