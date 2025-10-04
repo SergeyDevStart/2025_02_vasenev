@@ -16,7 +16,7 @@ public class InputService {
 
     public Integer getValue() {
         while (true) {
-            System.out.print("Введите число от 1 до 32: ");
+            System.out.printf("Введите число от %d до %d: ", SizeRange.MIN.getValue(), SizeRange.MAX.getValue());
             String input = scanner.nextLine();
             Optional<Integer> optionalValue = parser.parse(input);
             if (optionalValue.isPresent()) {

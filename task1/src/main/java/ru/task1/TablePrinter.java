@@ -5,11 +5,13 @@ public class TablePrinter {
     private final int cellWidth;
     private final String separator;
     private final int builderCapacity;
+    private final int firstCellWidth;
 
     public TablePrinter(int size) {
         this.size = size;
         this.cellWidth = String.valueOf(size * size).length();
-        this.builderCapacity = 3 + (cellWidth + 1) * size;
+        this.firstCellWidth = String.valueOf(size).length();
+        this.builderCapacity = firstCellWidth + (cellWidth + 1) * size;
         this.separator = buildSeparator();
     }
 
@@ -24,7 +26,7 @@ public class TablePrinter {
 
     private void printHeader() {
         StringBuilder sb = new StringBuilder(builderCapacity);
-        sb.append("  |");
+        sb.repeat(" ", firstCellWidth).append("|");
         for (int i = 1; i < size; i++) {
             printPadding(sb, i, cellWidth);
             sb.append(i).append("|");
@@ -36,7 +38,7 @@ public class TablePrinter {
 
     private void printRow(int value) {
         StringBuilder sb = new StringBuilder(builderCapacity);
-        printPadding(sb, value, 2);
+        printPadding(sb, value, firstCellWidth);
         sb.append(value).append("|");
         for (int i = 1; i < size; i++) {
             printPadding(sb, i * value, cellWidth);
@@ -57,7 +59,7 @@ public class TablePrinter {
 
     private String buildSeparator() {
         StringBuilder sb = new StringBuilder(builderCapacity);
-        sb.append("--+");
+        sb.repeat('-', firstCellWidth).append('+');
         for (int i = 1; i < size; i++) {
             sb.repeat('-', cellWidth).append('+');
         }
