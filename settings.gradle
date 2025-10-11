@@ -1,3 +1,5 @@
 rootProject.name = 'vasenev_2025_02'
 include 'task1'
 
+
+include 'task2'
