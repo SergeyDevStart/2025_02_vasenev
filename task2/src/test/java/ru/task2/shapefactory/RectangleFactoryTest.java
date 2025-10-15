@@ -3,6 +3,7 @@ package ru.task2.shapefactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ru.task2.dto.ShapeDTO;
+import ru.task2.exception.ErrorCreatingShapeException;
 import ru.task2.model.Rectangle;
 
 import java.util.List;
@@ -20,7 +21,7 @@ class RectangleFactoryTest {
     }
 
     @Test
-    void createValidRectangle() {
+    void createValidRectangle() throws ErrorCreatingShapeException  {
         Rectangle rectangle = factory.createShape(dto);
 
         assertThat(rectangle.getName()).isEqualTo("RECTANGLE");

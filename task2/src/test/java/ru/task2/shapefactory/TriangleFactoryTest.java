@@ -3,6 +3,7 @@ package ru.task2.shapefactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ru.task2.dto.ShapeDTO;
+import ru.task2.exception.ErrorCreatingShapeException;
 import ru.task2.model.Triangle;
 
 import java.util.List;
@@ -20,7 +21,7 @@ class TriangleFactoryTest {
     }
 
     @Test
-    void createValidTriangle() {
+    void createValidTriangle() throws ErrorCreatingShapeException  {
         Triangle triangle = factory.createShape(dto);
 
         assertThat(triangle.getName()).isEqualTo("TRIANGLE");

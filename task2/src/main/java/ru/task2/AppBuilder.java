@@ -3,6 +3,7 @@ package ru.task2;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import ru.task2.dto.ShapeDTO;
+import ru.task2.exception.ErrorCreatingShapeException;
 import ru.task2.exception.FileOutputException;
 import ru.task2.io.DataPrinter;
 import ru.task2.io.FileReader;
@@ -31,11 +32,15 @@ public class AppBuilder {
             ShapeCode code = ShapeCode.valueOf(shapeDto.getShapeName().toUpperCase());
 
             var shapeFactory = CreatorShapeFactory.getFactory(code);
+
             var shape = shapeFactory.createShape(shapeDto);
 
             var formatter = FormatterFactory.getFormatter(code);
 
             printer.print(formatter.formatShape(shape));
+        } catch (ErrorCreatingShapeException e) {
+            logger.error("Shape creation failed: {}", e.getShapeType());
+            System.exit(1);
         } catch (IllegalArgumentException e) {
             logger.error("Input error: {}", e.getMessage());
             System.exit(1);

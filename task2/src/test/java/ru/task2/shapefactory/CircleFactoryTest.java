@@ -3,6 +3,7 @@ package ru.task2.shapefactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ru.task2.dto.ShapeDTO;
+import ru.task2.exception.ErrorCreatingShapeException;
 import ru.task2.model.Circle;
 
 import java.util.List;
@@ -20,7 +21,7 @@ class CircleFactoryTest {
     }
 
     @Test
-    void createValidCircle() {
+    void createValidCircle() throws ErrorCreatingShapeException {
         Circle circle = factory.createShape(dto);
 
         assertThat(circle.getName()).isEqualTo("CIRCLE");
