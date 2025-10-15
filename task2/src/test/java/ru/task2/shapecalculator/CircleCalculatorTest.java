@@ -13,23 +13,22 @@ class CircleCalculatorTest {
 
     @BeforeEach
     void setUp() {
-        calc = new CircleCalculator();
         circle = new Circle("CIRCLE");
         circle.setRadius(3);
     }
 
     @Test
     void calculateDiameter() {
-        assertThat(calc.calculateDiameter(circle.getRadius())).isEqualTo(6);
+        assertThat(CircleCalculator.calculateDiameter(circle.getRadius())).isEqualTo(6);
     }
 
     @Test
     void calculateArea() {
-        assertThat(calc.calculateArea(circle)).isCloseTo(Math.PI * 9, within(delta));
+        assertThat(CircleCalculator.calculateArea(circle)).isCloseTo(Math.PI * 9, within(delta));
     }
 
     @Test
     void calculatePerimeter() {
-        assertThat(calc.calculatePerimeter(circle)).isCloseTo(2 * Math.PI * 3, within(delta));
+        assertThat(CircleCalculator.calculatePerimeter(circle)).isCloseTo(2 * Math.PI * 3, within(delta));
     }
 }

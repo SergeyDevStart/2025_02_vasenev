@@ -13,7 +13,6 @@ class RectangleCalculatorTest {
 
     @BeforeEach
     void setUp() {
-        calc = new RectangleCalculator();
         rectangle = new Rectangle("RECTANGLE");
         rectangle.setHeight(4);
         rectangle.setWidth(6);
@@ -21,19 +20,19 @@ class RectangleCalculatorTest {
 
     @Test
     void calculateArea() {
-        assertThat(calc.calculateArea(rectangle)).isEqualTo(24);
+        assertThat(RectangleCalculator.calculateArea(rectangle)).isEqualTo(24);
     }
 
     @Test
     void calculatePerimeter() {
-        assertThat(calc.calculatePerimeter(rectangle)).isEqualTo(20);
+        assertThat(RectangleCalculator.calculatePerimeter(rectangle)).isEqualTo(20);
     }
 
     @Test
     void calculateDiagonal() {
         double expected = Math.sqrt(52);
 
-        assertThat(calc.calculateDiagonal(rectangle.getHeight(), rectangle.getWidth()))
+        assertThat(RectangleCalculator.calculateDiagonal(rectangle.getHeight(), rectangle.getWidth()))
                 .isCloseTo(expected, within(delta));
     }
 }

@@ -16,7 +16,6 @@ class TriangleCalculatorTest {
 
     @BeforeEach
     void setUp() {
-        calc = new TriangleCalculator();
         triangle = new Triangle("TRIANGLE", 3, 4, 5);
         sideA = triangle.getSideA();
         sideB = triangle.getSideB();
@@ -25,29 +24,29 @@ class TriangleCalculatorTest {
 
     @Test
     void calculateArea() {
-        assertThat(calc.calculateArea(triangle)).isEqualTo(6.0);
+        assertThat(TriangleCalculator.calculateArea(triangle)).isEqualTo(6.0);
     }
 
     @Test
     void calculatePerimeter() {
-        assertThat(calc.calculatePerimeter(triangle)).isEqualTo(12.0);
+        assertThat(TriangleCalculator.calculatePerimeter(triangle)).isEqualTo(12.0);
     }
 
     @Test
     void calculateAngleOppositeSideA() {
-        double angleA = calc.calculateOppositeAngle(sideA, sideB, sideC);
+        double angleA = TriangleCalculator.calculateOppositeAngle(sideA, sideB, sideC);
         assertThat(angleA).isCloseTo(36.86, within(delta));
     }
 
     @Test
     void calculateAngleOppositeSideB() {
-        double angleB = calc.calculateOppositeAngle(sideB, sideA, sideC);
+        double angleB = TriangleCalculator.calculateOppositeAngle(sideB, sideA, sideC);
         assertThat(angleB).isCloseTo(53.13, within(delta));
     }
 
     @Test
     void calculateAngleOppositeSideC() {
-        double angleC = calc.calculateOppositeAngle(sideC, sideA, sideB);
+        double angleC = TriangleCalculator.calculateOppositeAngle(sideC, sideA, sideB);
         assertThat(angleC).isCloseTo(90.0, within(delta));
     }
 }

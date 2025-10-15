@@ -4,19 +4,13 @@ import ru.task2.model.Circle;
 import ru.task2.shapecalculator.CircleCalculator;
 
 public class CircleFormatter implements IShapeFormatter<Circle> {
-    private final CircleCalculator calculator;
-
-    public CircleFormatter(CircleCalculator calculator) {
-        this.calculator = calculator;
-    }
-
     @Override
     public String formatShape(Circle circle) {
         String name = circle.getName();
         double radius = circle.getRadius();
-        double diameter = calculator.calculateDiameter(radius);
-        double area = calculator.calculateArea(circle);
-        double perimeter = calculator.calculatePerimeter(circle);
+        double diameter = CircleCalculator.calculateDiameter(radius);
+        double area = CircleCalculator.calculateArea(circle);
+        double perimeter = CircleCalculator.calculatePerimeter(circle);
 
         return String.format("""
                 Название: %s
