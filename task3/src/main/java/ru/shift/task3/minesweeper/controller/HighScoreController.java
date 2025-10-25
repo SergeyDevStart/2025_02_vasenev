@@ -1,10 +1,10 @@
 package ru.shift.task3.minesweeper.controller;
 
+import ru.shift.task3.minesweeper.dto.AchievementDTO;
+import ru.shift.task3.minesweeper.event.GameEvent;
+import ru.shift.task3.minesweeper.event.GameEventType;
 import ru.shift.task3.minesweeper.model.HighScoreModel;
 import ru.shift.task3.minesweeper.model.ModelEventListener;
-import ru.shift.task3.minesweeper.model.dto.RecordDTO;
-import ru.shift.task3.minesweeper.model.event.GameEvent;
-import ru.shift.task3.minesweeper.model.event.GameEventType;
 import ru.shift.task3.minesweeper.view.HighScoreInputListener;
 
 public class HighScoreController implements ModelEventListener<GameEvent>, HighScoreInputListener {
@@ -17,13 +17,13 @@ public class HighScoreController implements ModelEventListener<GameEvent>, HighS
     @Override
     public void onModelChanged(GameEvent event) {
         if (event.getEventType() == GameEventType.GAME_WIN) {
-            RecordDTO record = (RecordDTO) event.getPayLoad();
+            AchievementDTO record = (AchievementDTO) event.getPayLoad();
             highScoreModel.checkAndUpdate(record);
         }
     }
 
     @Override
-    public void onNameInput(RecordDTO record) {
+    public void onNameInput(AchievementDTO record) {
         highScoreModel.saveNewRecord(record);
     }
 }

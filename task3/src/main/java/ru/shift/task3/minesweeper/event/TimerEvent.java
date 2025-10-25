@@ -1,4 +1,4 @@
-package ru.shift.task3.minesweeper.model.event;
+package ru.shift.task3.minesweeper.event;
 
 public class TimerEvent extends AbstractEvent {
     private final TimerEventType type;

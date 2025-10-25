@@ -1,8 +1,8 @@
 package ru.shift.task3.minesweeper.model;
 
-import ru.shift.task3.minesweeper.model.dto.RecordDTO;
-import ru.shift.task3.minesweeper.model.event.*;
-import ru.shift.task3.minesweeper.view.GameType;
+import ru.shift.task3.minesweeper.GameType;
+import ru.shift.task3.minesweeper.dto.AchievementDTO;
+import ru.shift.task3.minesweeper.event.*;
 
 public class GameModel extends AbstractModel<GameEvent> {
     private BoardModel board;
@@ -11,19 +11,27 @@ public class GameModel extends AbstractModel<GameEvent> {
     private boolean firstClickDone;
     private GameType gameType;
 
+    private final ModelEventListener<BoardEvent> boardListener = this::onBoardEvent;
+    private final ModelEventListener<TimerEvent> timerListener = this::onTimerEvent;
+
     public GameModel(TimerModel timerModel) {
         this.timer = timerModel;
     }
 
     public void startNewGame(GameType gameType) {
+        if (this.board != null) {
+            this.board.removeListener(boardListener);
+        }
+        timer.removeListener(timerListener);
+
         this.gameType = gameType;
         this.board = new BoardModel(gameType.getRows(), gameType.getColumns(), gameType.getMines());
-        this.board.addListener(this::onBoardEvent);
+        this.board.addListener(boardListener);
 
         notifyAboutEvent(new GameEvent(this, GameEventType.NEW_GAME, gameType));
 
         this.timer.resetTimer();
-        this.timer.addListener(this::onTimerEvent);
+        this.timer.addListener(timerListener);
 
         this.firstClickDone = false;
         this.gameOver = false;
@@ -72,7 +80,7 @@ public class GameModel extends AbstractModel<GameEvent> {
             case GAME_WIN -> {
                 gameOver = true;
                 timer.stopTimer();
-                RecordDTO record = new RecordDTO(getGameType(), timer.getSecondsCount());
+                AchievementDTO record = new AchievementDTO(getGameType(), timer.getSecondsCount());
                 notifyAboutEvent(new GameEvent(this, GameEventType.GAME_WIN, record));
             }
         }

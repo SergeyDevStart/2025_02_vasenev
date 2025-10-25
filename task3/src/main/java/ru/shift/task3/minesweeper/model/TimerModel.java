@@ -1,8 +1,8 @@
 package ru.shift.task3.minesweeper.model;
 
 
-import ru.shift.task3.minesweeper.model.event.TimerEvent;
-import ru.shift.task3.minesweeper.model.event.TimerEventType;
+import ru.shift.task3.minesweeper.event.TimerEvent;
+import ru.shift.task3.minesweeper.event.TimerEventType;
 
 import javax.swing.*;
 

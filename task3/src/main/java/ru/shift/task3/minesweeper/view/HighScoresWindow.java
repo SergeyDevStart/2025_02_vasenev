@@ -1,9 +1,9 @@
 package ru.shift.task3.minesweeper.view;
 
+import ru.shift.task3.minesweeper.dto.AchievementDTO;
+import ru.shift.task3.minesweeper.event.HighScoreEvent;
+import ru.shift.task3.minesweeper.event.HighScoreEventType;
 import ru.shift.task3.minesweeper.model.ModelEventListener;
-import ru.shift.task3.minesweeper.model.dto.RecordDTO;
-import ru.shift.task3.minesweeper.model.event.HighScoreEvent;
-import ru.shift.task3.minesweeper.model.event.HighScoreEventType;
 
 import javax.swing.*;
 import java.awt.*;
@@ -57,12 +57,12 @@ public class HighScoresWindow extends JDialog implements ModelEventListener<High
     @Override
     public void onModelChanged(HighScoreEvent event) {
         if (event.getEventType() == HighScoreEventType.RECORDS_UPDATED) {
-            RecordDTO record = event.getRecord();
+            AchievementDTO record = event.getRecord();
             SwingUtilities.invokeLater(() -> {
-                switch (record.getGameType()) {
-                    case NOVICE -> setNoviceRecord(record.getPlayerName(), record.getTime());
-                    case MEDIUM -> setMediumRecord(record.getPlayerName(), record.getTime());
-                    case EXPERT -> setExpertRecord(record.getPlayerName(), record.getTime());
+                switch (record.gameType()) {
+                    case NOVICE -> setNoviceRecord(record.playerName(), record.time());
+                    case MEDIUM -> setMediumRecord(record.playerName(), record.time());
+                    case EXPERT -> setExpertRecord(record.playerName(), record.time());
                 }
             });
         }

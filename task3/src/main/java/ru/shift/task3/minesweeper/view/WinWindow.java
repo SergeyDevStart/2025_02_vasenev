@@ -1,8 +1,8 @@
 package ru.shift.task3.minesweeper.view;
 
+import ru.shift.task3.minesweeper.event.GameEvent;
+import ru.shift.task3.minesweeper.event.GameEventType;
 import ru.shift.task3.minesweeper.model.ModelEventListener;
-import ru.shift.task3.minesweeper.model.event.GameEvent;
-import ru.shift.task3.minesweeper.model.event.GameEventType;
 
 import javax.swing.*;
 import java.awt.*;

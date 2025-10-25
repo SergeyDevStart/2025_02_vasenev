@@ -1,6 +1,6 @@
-package ru.shift.task3.minesweeper.model.event;
+package ru.shift.task3.minesweeper.event;
 
-import ru.shift.task3.minesweeper.model.dto.CellDTO;
+import ru.shift.task3.minesweeper.dto.CellDTO;
 
 import java.util.List;
 

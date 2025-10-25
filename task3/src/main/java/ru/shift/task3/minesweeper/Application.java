@@ -1,4 +1,4 @@
-package ru.shift.task3.minesweeper.view;
+package ru.shift.task3.minesweeper;
 
 
 import ru.shift.task3.minesweeper.controller.GameController;
@@ -6,6 +6,7 @@ import ru.shift.task3.minesweeper.controller.HighScoreController;
 import ru.shift.task3.minesweeper.model.GameModel;
 import ru.shift.task3.minesweeper.model.HighScoreModel;
 import ru.shift.task3.minesweeper.model.TimerModel;
+import ru.shift.task3.minesweeper.view.*;
 
 public class Application {
     public static void main(String[] args) {
@@ -13,13 +14,12 @@ public class Application {
         HighScoreModel highScoreModel = new HighScoreModel();
         GameModel gameModel = new GameModel(timerModel);
 
-
-        GameController controller = new GameController(gameModel);
+        GameController gameController = new GameController(gameModel);
         HighScoreController highScoreController = new HighScoreController(highScoreModel);
 
         MainWindow mainWindow = new MainWindow();
-        SettingsWindow settingsView = new SettingsWindow(mainWindow);
-        HighScoresWindow highScoresView = new HighScoresWindow(mainWindow);
+        SettingsWindow settingsWindow = new SettingsWindow(mainWindow);
+        HighScoresWindow highScoresWindow = new HighScoresWindow(mainWindow);
         HighScoreInputView inputView = new HighScoreInputView(mainWindow);
         WinWindow winWindow = new WinWindow(mainWindow);
         LoseWindow loseWindow = new LoseWindow(mainWindow);
@@ -29,11 +29,11 @@ public class Application {
         gameModel.addListener(loseWindow);
         gameModel.addListener(highScoreController);
 
-        highScoreModel.addListener(highScoresView);
+        highScoreModel.addListener(highScoresWindow);
         highScoreModel.addListener(inputView);
 
         inputView.setInputListener(highScoreController);
-        mainWindow.setCellListener(controller);
+        mainWindow.setCellListener(gameController);
 
         winWindow.setNewGameListener(e -> gameModel.startNewGame(gameModel.getGameType()));
         winWindow.setExitListener(e -> mainWindow.dispose());
@@ -41,11 +41,11 @@ public class Application {
         loseWindow.setExitListener(e -> mainWindow.dispose());
 
         mainWindow.setNewGameMenuAction(e -> gameModel.startNewGame(gameModel.getGameType()));
-        mainWindow.setSettingsMenuAction(e -> settingsView.setVisible(true));
-        mainWindow.setHighScoresMenuAction(e -> highScoresView.setVisible(true));
+        mainWindow.setSettingsMenuAction(e -> settingsWindow.setVisible(true));
+        mainWindow.setHighScoresMenuAction(e -> highScoresWindow.setVisible(true));
         mainWindow.setExitMenuAction(e -> mainWindow.dispose());
 
-        settingsView.setGameTypeListener(gameModel::startNewGame);
+        settingsWindow.setGameTypeListener(gameModel::startNewGame);
 
         highScoreModel.notifyAllRecords();
         gameModel.startNewGame(GameType.NOVICE);

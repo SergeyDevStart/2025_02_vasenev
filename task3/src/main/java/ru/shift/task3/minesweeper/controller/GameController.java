@@ -1,8 +1,7 @@
 package ru.shift.task3.minesweeper.controller;
 
+import ru.shift.task3.minesweeper.ButtonType;
 import ru.shift.task3.minesweeper.model.GameModel;
-import ru.shift.task3.minesweeper.view.ButtonType;
-import ru.shift.task3.minesweeper.view.CellEventListener;
 
 
 public class GameController implements CellEventListener {

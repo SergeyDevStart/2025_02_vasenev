@@ -1,13 +1,8 @@
-package ru.shift.task3.minesweeper.model.event;
+package ru.shift.task3.minesweeper.event;
 
 public class GameEvent extends AbstractEvent {
     private final GameEventType eventType;
     private Object payLoad;
-
-    public GameEvent(Object source, GameEventType eventType) {
-        super(source);
-        this.eventType = eventType;
-    }
 
     public GameEvent(Object source, GameEventType eventType, Object payLoad) {
         super(source);

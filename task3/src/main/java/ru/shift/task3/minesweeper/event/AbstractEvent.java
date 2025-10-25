@@ -1,4 +1,4 @@
-package ru.shift.task3.minesweeper.model.event;
+package ru.shift.task3.minesweeper.event;
 
 public abstract class AbstractEvent {
     private final Object source;

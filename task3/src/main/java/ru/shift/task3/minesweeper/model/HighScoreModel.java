@@ -2,10 +2,10 @@ package ru.shift.task3.minesweeper.model;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import ru.shift.task3.minesweeper.model.dto.RecordDTO;
-import ru.shift.task3.minesweeper.model.event.HighScoreEvent;
-import ru.shift.task3.minesweeper.model.event.HighScoreEventType;
-import ru.shift.task3.minesweeper.view.GameType;
+import ru.shift.task3.minesweeper.GameType;
+import ru.shift.task3.minesweeper.dto.AchievementDTO;
+import ru.shift.task3.minesweeper.event.HighScoreEvent;
+import ru.shift.task3.minesweeper.event.HighScoreEventType;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -17,27 +17,27 @@ import java.util.Map;
 
 public class HighScoreModel extends AbstractModel<HighScoreEvent> {
     private static final Path FILE_PATH = Paths.get("highscores.json");
-    private final Map<GameType, RecordDTO> records = new EnumMap<>(GameType.class);
+    private final Map<GameType, AchievementDTO> records = new EnumMap<>(GameType.class);
     private final ObjectMapper mapper = new ObjectMapper();
 
     public HighScoreModel() {
         loadFromFile();
     }
 
-    public void checkAndUpdate(RecordDTO record) {
-        RecordDTO current = records.get(record.getGameType());
-        if (current == null || record.getTime() < current.getTime()) {
+    public void checkAndUpdate(AchievementDTO record) {
+        AchievementDTO current = records.get(record.gameType());
+        if (current == null || record.time() < current.time()) {
             notifyAboutEvent(new HighScoreEvent(this, HighScoreEventType.NEW_RECORD, record));
         }
     }
 
-    public void saveNewRecord(RecordDTO record) {
-        records.put(record.getGameType(), record);
+    public void saveNewRecord(AchievementDTO record) {
+        records.put(record.gameType(), record);
         saveToFile();
         notifyAboutEvent(new HighScoreEvent(this, HighScoreEventType.RECORDS_UPDATED, record));
     }
 
-    public RecordDTO getRecord(GameType type) {
+    public AchievementDTO getRecord(GameType type) {
         return records.get(type);
     }
 
@@ -45,7 +45,7 @@ public class HighScoreModel extends AbstractModel<HighScoreEvent> {
         try {
             if (Files.exists(FILE_PATH)) {
                 String json = Files.readString(FILE_PATH);
-                Map<String, RecordDTO> map = mapper.readValue(json, new TypeReference<>() {});
+                Map<String, AchievementDTO> map = mapper.readValue(json, new TypeReference<>() {});
                 map.forEach((key, value) -> records.put(GameType.valueOf(key), value));
             } else {
                 initDefaultRecords();
@@ -76,7 +76,7 @@ public class HighScoreModel extends AbstractModel<HighScoreEvent> {
 
     private void initDefaultRecords() {
         for (GameType type : GameType.values()) {
-            records.put(type, new RecordDTO(type, "Unknown", Integer.MAX_VALUE));
+            records.put(type, new AchievementDTO(type, "Player", Integer.MAX_VALUE));
         }
     }
 }

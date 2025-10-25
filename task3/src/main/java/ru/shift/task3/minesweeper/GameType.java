@@ -1,9 +1,9 @@
-package ru.shift.task3.minesweeper.view;
+package ru.shift.task3.minesweeper;
 
 public enum GameType {
-    NOVICE(9, 9, 2),
-    MEDIUM(16, 16, 2),
-    EXPERT(16, 30, 2);
+    NOVICE(9, 9, 10),
+    MEDIUM(16, 16, 40),
+    EXPERT(16, 30, 99);
 
     private final int rows;
     private final int columns;

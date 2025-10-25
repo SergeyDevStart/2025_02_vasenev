@@ -1,8 +1,11 @@
 package ru.shift.task3.minesweeper.view;
 
+import ru.shift.task3.minesweeper.ButtonType;
+import ru.shift.task3.minesweeper.GameType;
+import ru.shift.task3.minesweeper.controller.CellEventListener;
+import ru.shift.task3.minesweeper.dto.CellDTO;
+import ru.shift.task3.minesweeper.event.GameEvent;
 import ru.shift.task3.minesweeper.model.ModelEventListener;
-import ru.shift.task3.minesweeper.model.dto.CellDTO;
-import ru.shift.task3.minesweeper.model.event.GameEvent;
 
 import javax.swing.*;
 import java.awt.*;
@@ -233,12 +236,12 @@ public class MainWindow extends JFrame implements ModelEventListener<GameEvent> 
     }
 
     private void updateCellImage(CellDTO cell) {
-        GameImage image = switch (cell.getState()) {
+        GameImage image = switch (cell.state()) {
             case CLOSED -> GameImage.CLOSED;
             case FLAGGED -> GameImage.MARKED;
-            case OPEN -> cell.isHasMine()
+            case OPEN -> cell.hasMine()
                     ? GameImage.BOMB
-                    : switch (cell.getNeighMines()) {
+                    : switch (cell.neighMines()) {
                 case 0 -> GameImage.EMPTY;
                 case 1 -> GameImage.NUM_1;
                 case 2 -> GameImage.NUM_2;
@@ -251,6 +254,6 @@ public class MainWindow extends JFrame implements ModelEventListener<GameEvent> 
                 default -> GameImage.EMPTY;
             };
         };
-        setCellImage(cell.getRow(), cell.getCol(), image);
+        setCellImage(cell.row(), cell.col(), image);
     }
 }
