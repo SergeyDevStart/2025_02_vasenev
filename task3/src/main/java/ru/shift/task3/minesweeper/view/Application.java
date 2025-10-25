@@ -5,11 +5,13 @@ import ru.shift.task3.minesweeper.controller.GameController;
 import ru.shift.task3.minesweeper.controller.HighScoreController;
 import ru.shift.task3.minesweeper.model.GameModel;
 import ru.shift.task3.minesweeper.model.HighScoreModel;
+import ru.shift.task3.minesweeper.model.TimerModel;
 
 public class Application {
     public static void main(String[] args) {
+        TimerModel timerModel = new TimerModel();
         HighScoreModel highScoreModel = new HighScoreModel();
-        GameModel gameModel = new GameModel(highScoreModel);
+        GameModel gameModel = new GameModel(timerModel);
 
 
         GameController controller = new GameController(gameModel);

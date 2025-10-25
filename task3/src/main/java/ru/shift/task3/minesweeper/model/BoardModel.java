@@ -271,6 +271,20 @@ public class BoardModel extends AbstractModel<BoardEvent> {
         return changedCells;
     }
 
+    public void revealAllMines() {
+        List<CellModel> mines = new ArrayList<>();
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < columns; c++) {
+                CellModel cell = board[r][c];
+                if (cell.isContainsMine()) {
+                    cell.open();
+                    mines.add(cell);
+                }
+            }
+        }
+        notifyCellsChanged(mines);
+    }
+
     private boolean checkWin() {
         return openedCellsCount == nonMinesCellsCount;
     }

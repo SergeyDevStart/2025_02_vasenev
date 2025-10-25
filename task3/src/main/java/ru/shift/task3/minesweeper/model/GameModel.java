@@ -6,15 +6,13 @@ import ru.shift.task3.minesweeper.view.GameType;
 
 public class GameModel extends AbstractModel<GameEvent> {
     private BoardModel board;
-    private final HighScoreModel highScores;
     private final TimerModel timer;
     private boolean gameOver;
     private boolean firstClickDone;
     private GameType gameType;
 
-    public GameModel(HighScoreModel highScores) {
-        this.highScores = highScores;
-        this.timer = new TimerModel();
+    public GameModel(TimerModel timerModel) {
+        this.timer = timerModel;
     }
 
     public void startNewGame(GameType gameType) {
@@ -62,6 +60,7 @@ public class GameModel extends AbstractModel<GameEvent> {
             case GAME_LOSS -> {
                 gameOver = true;
                 timer.stopTimer();
+                board.revealAllMines();
                 notifyAboutEvent(new GameEvent(this, GameEventType.GAME_LOSE, getGameType()));
             }
             case TOGGLED_FLAG -> notifyAboutEvent(
@@ -73,12 +72,7 @@ public class GameModel extends AbstractModel<GameEvent> {
             case GAME_WIN -> {
                 gameOver = true;
                 timer.stopTimer();
-
-                int time = timer.getSecondsCount();
-                RecordDTO record = new RecordDTO(gameType, time);
-
-                highScores.checkAndUpdate(record);
-
+                RecordDTO record = new RecordDTO(getGameType(), timer.getSecondsCount());
                 notifyAboutEvent(new GameEvent(this, GameEventType.GAME_WIN, record));
             }
         }

@@ -93,7 +93,7 @@ public class MainWindow extends JFrame implements ModelEventListener<GameEvent> 
 
         addButtonsPanel(createButtonsPanel(rowsCount, colsCount));
         addTimerImage();
-        addTimerLabel(timerLabel = new JLabel("0"));
+        addTimerLabel(timerLabel = new JLabel("000"));
         addBombCounter(bombsCounterLabel = new JLabel("0"));
         addBombCounterImage();
 
