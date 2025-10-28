@@ -1,40 +1,44 @@
 package ru.task4.application;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
-import java.util.concurrent.Callable;
 
-public class Task implements Callable<Double> {
-    private static final Logger log = LoggerFactory.getLogger(Task.class);
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+import java.util.concurrent.TimeUnit;
+import java.util.function.LongToDoubleFunction;
+
+public class Task implements DoubleCallable {
+    private static final Logger log = LogManager.getLogger(Task.class);
 
     private final long id;
-    private final FunctionType type;
+    private final LongToDoubleFunction function;
     private final long from;
     private final long to;
 
-    public Task(long id, FunctionType type, long from, long to) {
+    public Task(long id, LongToDoubleFunction function, long from, long to) {
         this.id = id;
-        this.type = type;
+        this.function = function;
         this.from = from;
         this.to = to;
     }
 
     @Override
-    public Double call() {
-        long startTime = System.currentTimeMillis();
+    public double call() {
+        long startTime = System.nanoTime();
+
         double sum = 0.0;
         for (long i = from; i <= to; i++) {
-            switch (type) {
-                case SQUARE_RECIPROCAL -> sum += 1.0 / (i * (double) i);
-                case TELESCOPIC -> sum += (i * (i + 1.0));
-            }
+            sum += function.applyAsDouble(i);
         }
 
-        long endTime = System.currentTimeMillis();
-        long duration = endTime - startTime;
+        final double totalSum  = sum;
+        long endTime = System.nanoTime();
 
-        log.info("Task id={} | Range=[{} - {}] | Result={} | Time={} ms", id, from, to, sum, duration);
+        log.info(() -> String.format(
+                "Task id=%d | Range=[%d - %d] | Result=%f | Time=%d ms",
+                id, from, to, totalSum, TimeUnit.NANOSECONDS.toMillis(endTime - startTime)
+        ));
 
         return sum;
     }
