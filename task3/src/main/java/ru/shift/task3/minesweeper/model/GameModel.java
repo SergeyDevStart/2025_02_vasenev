@@ -2,27 +2,28 @@ package ru.shift.task3.minesweeper.model;
 
 import ru.shift.task3.minesweeper.GameType;
 import ru.shift.task3.minesweeper.dto.AchievementDTO;
-import ru.shift.task3.minesweeper.event.*;
+import ru.shift.task3.minesweeper.event.BoardEvent;
+import ru.shift.task3.minesweeper.event.GameEvent;
+import ru.shift.task3.minesweeper.event.GameEventType;
+import ru.shift.task3.minesweeper.timer.GameTimer;
 
 public class GameModel extends AbstractModel<GameEvent> {
     private BoardModel board;
-    private final TimerModel timer;
+    private final GameTimer timer;
     private boolean gameOver;
     private boolean firstClickDone;
     private GameType gameType;
 
     private final ModelEventListener<BoardEvent> boardListener = this::onBoardEvent;
-    private final ModelEventListener<TimerEvent> timerListener = this::onTimerEvent;
 
-    public GameModel(TimerModel timerModel) {
-        this.timer = timerModel;
+    public GameModel(GameTimer timer) {
+        this.timer = timer;
     }
 
     public void startNewGame(GameType gameType) {
         if (this.board != null) {
             this.board.removeListener(boardListener);
         }
-        timer.removeListener(timerListener);
 
         this.gameType = gameType;
         this.board = new BoardModel(gameType.getRows(), gameType.getColumns(), gameType.getMines());
@@ -30,8 +31,7 @@ public class GameModel extends AbstractModel<GameEvent> {
 
         notifyAboutEvent(new GameEvent(this, GameEventType.NEW_GAME, gameType));
 
-        this.timer.resetTimer();
-        this.timer.addListener(timerListener);
+        this.timer.reset();
 
         this.firstClickDone = false;
         this.gameOver = false;
@@ -44,7 +44,7 @@ public class GameModel extends AbstractModel<GameEvent> {
         if (!firstClickDone) {
             board.placeMines(posR, posC);
             board.calculateCountAdjacentMines();
-            timer.startTimer();
+            timer.start();
             firstClickDone = true;
         }
         board.openCell(posR, posC);
@@ -67,7 +67,7 @@ public class GameModel extends AbstractModel<GameEvent> {
         switch (event.getEventType()) {
             case GAME_LOSS -> {
                 gameOver = true;
-                timer.stopTimer();
+                timer.stop();
                 board.revealAllMines();
                 notifyAboutEvent(new GameEvent(this, GameEventType.GAME_LOSE, getGameType()));
             }
@@ -79,16 +79,10 @@ public class GameModel extends AbstractModel<GameEvent> {
             );
             case GAME_WIN -> {
                 gameOver = true;
-                timer.stopTimer();
-                AchievementDTO record = new AchievementDTO(getGameType(), timer.getSecondsCount());
+                timer.stop();
+                AchievementDTO record = new AchievementDTO(getGameType(), timer.getSeconds());
                 notifyAboutEvent(new GameEvent(this, GameEventType.GAME_WIN, record));
             }
-        }
-    }
-
-    private void onTimerEvent(TimerEvent event) {
-        if (event.getType() == TimerEventType.TIMER_TICK) {
-            notifyAboutEvent(new GameEvent(this, GameEventType.TIMER_TICK, event.getSeconds()));
         }
     }
 

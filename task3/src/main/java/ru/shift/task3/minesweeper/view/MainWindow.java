@@ -6,6 +6,7 @@ import ru.shift.task3.minesweeper.controller.CellEventListener;
 import ru.shift.task3.minesweeper.dto.CellDTO;
 import ru.shift.task3.minesweeper.event.GameEvent;
 import ru.shift.task3.minesweeper.model.ModelEventListener;
+import ru.shift.task3.minesweeper.timer.TimerListener;
 
 import javax.swing.*;
 import java.awt.*;
@@ -14,7 +15,7 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.List;
 
-public class MainWindow extends JFrame implements ModelEventListener<GameEvent> {
+public class MainWindow extends JFrame implements ModelEventListener<GameEvent>, TimerListener {
     private final Container contentPane;
     private final GridBagLayout mainLayout;
 
@@ -207,6 +208,11 @@ public class MainWindow extends JFrame implements ModelEventListener<GameEvent> 
         handleGameEvent(event);
     }
 
+    @Override
+    public void onTick(int seconds) {
+        setTimerValue(seconds);
+    }
+
     private void handleGameEvent(GameEvent event) {
         switch (event.getEventType()) {
             case NEW_GAME -> {
@@ -219,7 +225,6 @@ public class MainWindow extends JFrame implements ModelEventListener<GameEvent> 
             case BOARD_UPDATED -> updateCells(event.getPayLoad());
             case TOGGLED_FLAG -> updateSingleCell((CellDTO) event.getPayLoad());
             case CHANGE_MINES_COUNT -> setBombsCount((int) event.getPayLoad());
-            case TIMER_TICK -> setTimerValue((int) event.getPayLoad());
         }
     }
 
