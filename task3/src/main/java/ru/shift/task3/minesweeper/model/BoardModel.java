@@ -7,7 +7,7 @@ import ru.shift.task3.minesweeper.event.BoardEventType;
 import java.util.*;
 
 public class BoardModel extends AbstractModel<BoardEvent> {
-    private final CellModel[][] board;
+    private final Cell[][] board;
     private final int rows;
     private final int columns;
     private final int totalMines;
@@ -19,14 +19,14 @@ public class BoardModel extends AbstractModel<BoardEvent> {
         this.columns = columns;
         this.totalMines = totalMines;
         this.nonMinesCellsCount = rows * columns - totalMines;
-        this.board = new CellModel[rows][columns];
+        this.board = new Cell[rows][columns];
         initBoard();
     }
 
     private void initBoard() {
         for (int r = 0; r < rows; r++) {
             for (int c = 0; c < columns; c++) {
-                board[r][c] = new CellModel(r, c);
+                board[r][c] = new Cell(r, c);
             }
         }
     }
@@ -59,10 +59,10 @@ public class BoardModel extends AbstractModel<BoardEvent> {
     }
 
     public void revealAllMines() {
-        List<CellModel> mines = new ArrayList<>();
+        List<Cell> mines = new ArrayList<>();
         for (int r = 0; r < rows; r++) {
             for (int c = 0; c < columns; c++) {
-                CellModel cell = board[r][c];
+                Cell cell = board[r][c];
                 if (cell.isContainsMine()) {
                     cell.open();
                     mines.add(cell);
@@ -73,7 +73,7 @@ public class BoardModel extends AbstractModel<BoardEvent> {
     }
 
     public void openCell(int posR, int posC) {
-        CellModel cell = getCell(posR, posC);
+        Cell cell = getCell(posR, posC);
         if (cell.getState() == CellState.OPEN || cell.getState() == CellState.FLAGGED) {
             return;
         }
@@ -82,7 +82,7 @@ public class BoardModel extends AbstractModel<BoardEvent> {
             notifyGameLose();
             return;
         }
-        List<CellModel> changedCells = openCellsRecursively(posR, posC);
+        List<Cell> changedCells = openCellsRecursively(posR, posC);
         notifyCellsChanged(changedCells);
         if (checkWin()) {
             notifyGameWin();
@@ -90,7 +90,7 @@ public class BoardModel extends AbstractModel<BoardEvent> {
     }
 
     public void toggleFlag(int posR, int posC) {
-        CellModel cell = getCell(posR, posC);
+        Cell cell = getCell(posR, posC);
 
         if (cell.getState() == CellState.OPEN) {
             return;
@@ -115,14 +115,14 @@ public class BoardModel extends AbstractModel<BoardEvent> {
     }
 
     public void middleOpen(int posR, int posC) {
-        CellModel cell = getCell(posR, posC);
+        Cell cell = getCell(posR, posC);
         if (!checkMiddleClick(cell)) {
             return;
         }
 
-        List<CellModel> changedCells = new ArrayList<>();
+        List<Cell> changedCells = new ArrayList<>();
 
-        for (CellModel neighCell : calculateAndGetAdjacentCells(posR, posC)) {
+        for (Cell neighCell : calculateAndGetAdjacentCells(posR, posC)) {
             if (neighCell.getState() != CellState.CLOSED) {
                 continue;
             }
@@ -144,8 +144,8 @@ public class BoardModel extends AbstractModel<BoardEvent> {
         }
     }
 
-    private List<CellModel> calculateAndGetAdjacentCells(int posR, int posC) {
-        List<CellModel> neighCells = new ArrayList<>();
+    private List<Cell> calculateAndGetAdjacentCells(int posR, int posC) {
+        List<Cell> neighCells = new ArrayList<>();
         for (int deltaR = -1; deltaR <= 1; deltaR++) {
             for (int deltaC = -1; deltaC <= 1; deltaC++) {
                 if (deltaR == 0 && deltaC == 0) {
@@ -197,7 +197,7 @@ public class BoardModel extends AbstractModel<BoardEvent> {
     }
 
 
-    private boolean checkMiddleClick(CellModel cell) {
+    private boolean checkMiddleClick(Cell cell) {
         return cell != null
                 && cell.getState() == CellState.OPEN
                 && cell.getNeighMines() > 0
@@ -206,7 +206,7 @@ public class BoardModel extends AbstractModel<BoardEvent> {
 
     private int countFlaggedNeighbors(int row, int col) {
         int count = 0;
-        for (CellModel neighbor : calculateAndGetAdjacentCells(row, col)) {
+        for (Cell neighbor : calculateAndGetAdjacentCells(row, col)) {
             if (neighbor.getState() == CellState.FLAGGED) {
                 count++;
             }
@@ -215,17 +215,17 @@ public class BoardModel extends AbstractModel<BoardEvent> {
     }
 
 
-    private List<CellModel> openCellsRecursively(int posR, int posC) {
-        List<CellModel> changedCells = new ArrayList<>();
-        Queue<CellModel> queueCells = new LinkedList<>();
-        Set<CellModel> visitedCells = new HashSet<>();
+    private List<Cell> openCellsRecursively(int posR, int posC) {
+        List<Cell> changedCells = new ArrayList<>();
+        Queue<Cell> queueCells = new LinkedList<>();
+        Set<Cell> visitedCells = new HashSet<>();
 
-        CellModel firstCell = getCell(posR, posC);
+        Cell firstCell = getCell(posR, posC);
         queueCells.add(firstCell);
         visitedCells.add(firstCell);
 
         while (!queueCells.isEmpty()) {
-            CellModel currentCell = queueCells.poll();
+            Cell currentCell = queueCells.poll();
 
             if ((currentCell.getState() != CellState.CLOSED) || currentCell.isContainsMine()) {
                 continue;
@@ -236,7 +236,7 @@ public class BoardModel extends AbstractModel<BoardEvent> {
             openedCellsCount++;
 
             if (currentCell.getNeighMines() == 0) {
-                for (CellModel neighCell : calculateAndGetAdjacentCells(currentCell.getRow(), currentCell.getColumn())) {
+                for (Cell neighCell : calculateAndGetAdjacentCells(currentCell.getRow(), currentCell.getColumn())) {
                     if (!visitedCells.contains(neighCell) && !neighCell.isContainsMine()) {
                         visitedCells.add(neighCell);
                         queueCells.add(neighCell);
@@ -251,13 +251,13 @@ public class BoardModel extends AbstractModel<BoardEvent> {
         return openedCellsCount == nonMinesCellsCount;
     }
 
-    private CellModel getCell(int row, int column) {
+    private Cell getCell(int row, int column) {
         return board[row][column];
     }
 
-    private void notifyCellsChanged(List<CellModel> changedCells) {
+    private void notifyCellsChanged(List<Cell> changedCells) {
         List<CellDTO> cellsDTO = new ArrayList<>();
-        for (CellModel changedCell : changedCells) {
+        for (Cell changedCell : changedCells) {
             cellsDTO.add(new CellDTO(
                     changedCell.getRow(),
                     changedCell.getColumn(),
@@ -278,7 +278,7 @@ public class BoardModel extends AbstractModel<BoardEvent> {
         notifyAboutEvent(new BoardEvent(this, BoardEventType.GAME_LOSS));
     }
 
-    private void notifyToggledFlag(CellModel changedCell) {
+    private void notifyToggledFlag(Cell changedCell) {
         notifyAboutEvent(new BoardEvent(this, BoardEventType.TOGGLED_FLAG,
                 new CellDTO(
                         changedCell.getRow(),

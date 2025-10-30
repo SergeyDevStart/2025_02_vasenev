@@ -1,4 +1,4 @@
-package ru.shift.task3.minesweeper;
+package ru.shift.task3.minesweeper.shared;
 
 public enum GameType {
     NOVICE(9, 9, 10),

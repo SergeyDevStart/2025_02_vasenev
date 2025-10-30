@@ -2,14 +2,14 @@ package ru.shift.task3.minesweeper.model;
 
 import java.util.Objects;
 
-public class CellModel {
+public class Cell {
     private boolean containsMine;
     private int countNeighMines;
     private CellState state = CellState.CLOSED;
     private final int row;
     private final int column;
 
-    public CellModel(int row, int column) {
+    public Cell(int row, int column) {
         this.row = row;
         this.column = column;
     }
@@ -72,8 +72,8 @@ public class CellModel {
         if (o == null || getClass() != o.getClass()) {
             return false;
         }
-        CellModel cellModel = (CellModel) o;
-        return row == cellModel.row && column == cellModel.column;
+        Cell cell = (Cell) o;
+        return row == cell.row && column == cell.column;
     }
 
     @Override

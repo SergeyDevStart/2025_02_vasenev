@@ -1,10 +1,10 @@
 package ru.shift.task3.minesweeper.model;
 
-import ru.shift.task3.minesweeper.GameType;
 import ru.shift.task3.minesweeper.dto.AchievementDTO;
 import ru.shift.task3.minesweeper.event.HighScoreEvent;
 import ru.shift.task3.minesweeper.event.HighScoreEventType;
 import ru.shift.task3.minesweeper.repository.HighScoreFileDataSource;
+import ru.shift.task3.minesweeper.shared.GameType;
 
 import java.util.EnumMap;
 import java.util.Map;

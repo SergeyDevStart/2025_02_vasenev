@@ -4,8 +4,7 @@ import javax.swing.*;
 import java.awt.*;
 
 public class NameInputDialog extends JDialog {
-    private JTextField nameField;
-    private JButton okButton;
+    private final JTextField nameField;
     private String playerName;
 
     public NameInputDialog(JFrame parent) {
@@ -30,7 +29,7 @@ public class NameInputDialog extends JDialog {
         inputPanel.add(nameField);
         contentPanel.add(inputPanel, BorderLayout.CENTER);
 
-        okButton = new JButton("OK");
+        JButton okButton = new JButton("OK");
         okButton.setPreferredSize(new Dimension(80, 30));
         JPanel buttonPanel = new JPanel();
         buttonPanel.add(okButton);
@@ -43,7 +42,7 @@ public class NameInputDialog extends JDialog {
         });
     }
 
-    public String getPlayerName() {
+    private String getPlayerName() {
         return playerName;
     }
 

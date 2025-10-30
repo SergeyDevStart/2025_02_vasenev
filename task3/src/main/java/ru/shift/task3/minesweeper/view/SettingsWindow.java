@@ -1,6 +1,6 @@
 package ru.shift.task3.minesweeper.view;
 
-import ru.shift.task3.minesweeper.GameType;
+import ru.shift.task3.minesweeper.shared.GameType;
 
 import javax.swing.*;
 import java.awt.*;

@@ -28,11 +28,15 @@ public class HighScoreInputView implements ModelEventListener<HighScoreEvent> {
                 if (name != null && listener != null) {
                     listener.onNameInput(new AchievementDTO(
                             record.gameType(),
-                            name,
+                            trimName(name),
                             record.time()
                     ));
                 }
             });
         }
+    }
+
+    private String trimName(String name) {
+        return name.length() > 15 ? name.substring(0, 15) : name;
     }
 }

@@ -2,8 +2,8 @@ package ru.shift.task3.minesweeper.repository;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import ru.shift.task3.minesweeper.GameType;
 import ru.shift.task3.minesweeper.dto.AchievementDTO;
+import ru.shift.task3.minesweeper.shared.GameType;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
