@@ -1,27 +1,28 @@
 package ru.shift.task3.minesweeper.view;
 
 import ru.shift.task3.minesweeper.dto.AchievementDTO;
-import ru.shift.task3.minesweeper.event.HighScoreEvent;
-import ru.shift.task3.minesweeper.event.HighScoreEventType;
-import ru.shift.task3.minesweeper.model.ModelEventListener;
+import ru.shift.task3.minesweeper.event.RecordEvent;
+import ru.shift.task3.minesweeper.event.RecordEventType;
+import ru.shift.task3.minesweeper.listener.RecordListener;
+import ru.shift.task3.minesweeper.listener.RecordNameInputListener;
 
 import javax.swing.*;
 
-public class HighScoreInputView implements ModelEventListener<HighScoreEvent> {
+public class RecordNameInputWindow implements RecordListener {
     private final JFrame parent;
-    private HighScoreInputListener listener;
+    private RecordNameInputListener listener;
 
-    public HighScoreInputView(JFrame parent) {
+    public RecordNameInputWindow(JFrame parent) {
         this.parent = parent;
     }
 
-    public void setInputListener(HighScoreInputListener listener) {
+    public void setInputListener(RecordNameInputListener listener) {
         this.listener = listener;
     }
 
     @Override
-    public void onModelChanged(HighScoreEvent event) {
-        if (event.getEventType() == HighScoreEventType.NEW_RECORD) {
+    public void onChangeRecord(RecordEvent event) {
+        if (event.getEventType() == RecordEventType.NEW_RECORD) {
             AchievementDTO record = event.getRecord();
             SwingUtilities.invokeLater(() -> {
                 String name = NameInputDialog.askName(parent);

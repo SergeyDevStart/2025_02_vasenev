@@ -1,4 +1,4 @@
-package ru.shift.task3.minesweeper.controller;
+package ru.shift.task3.minesweeper.listener;
 
 
 import ru.shift.task3.minesweeper.shared.ButtonType;

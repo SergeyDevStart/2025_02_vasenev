@@ -14,7 +14,7 @@ import java.nio.file.StandardOpenOption;
 import java.util.EnumMap;
 import java.util.Map;
 
-public class HighScoreFileDataSource {
+public class RecordsFileDataSource {
     private static final Path FILE_PATH = Paths.get("highscores.json");
     private final ObjectMapper mapper = new ObjectMapper();
 

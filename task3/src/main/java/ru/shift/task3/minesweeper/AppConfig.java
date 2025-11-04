@@ -1,41 +1,37 @@
 package ru.shift.task3.minesweeper;
 
 import ru.shift.task3.minesweeper.controller.GameController;
-import ru.shift.task3.minesweeper.controller.HighScoreController;
 import ru.shift.task3.minesweeper.model.GameModel;
-import ru.shift.task3.minesweeper.model.HighScoreModel;
-import ru.shift.task3.minesweeper.repository.HighScoreFileDataSource;
+import ru.shift.task3.minesweeper.service.RecordService;
 import ru.shift.task3.minesweeper.shared.GameType;
 import ru.shift.task3.minesweeper.timer.GameTimer;
 import ru.shift.task3.minesweeper.view.*;
 
 public class AppConfig {
-    private final HighScoreModel highScoreModel;
+    private final RecordService recordService;
     private final GameModel gameModel;
 
     private final GameController gameController;
-    private final HighScoreController highScoreController;
 
     private final MainWindow mainWindow;
     private final SettingsWindow settingsWindow;
-    private final HighScoresWindow highScoresWindow;
-    private final HighScoreInputView inputView;
+    private final RecordsWindow recordsWindow;
+    private final RecordNameInputWindow inputWindow;
     private final WinWindow winWindow;
     private final LoseWindow loseWindow;
 
-    public AppConfig(GameTimer timer, HighScoreFileDataSource dataSource) {
-        this.highScoreModel = new HighScoreModel(dataSource);
+    public AppConfig(GameTimer timer, RecordService recordService) {
+        this.recordService = recordService;
         this.gameModel = new GameModel(timer);
 
         this.gameController = new GameController(gameModel);
-        this.highScoreController = new HighScoreController(highScoreModel);
 
         this.mainWindow = new MainWindow();
         timer.addListener(mainWindow);
 
         this.settingsWindow = new SettingsWindow(mainWindow);
-        this.highScoresWindow = new HighScoresWindow(mainWindow);
-        this.inputView = new HighScoreInputView(mainWindow);
+        this.recordsWindow = new RecordsWindow(mainWindow);
+        this.inputWindow = new RecordNameInputWindow(mainWindow);
         this.winWindow = new WinWindow(mainWindow);
         this.loseWindow = new LoseWindow(mainWindow);
 
@@ -47,10 +43,10 @@ public class AppConfig {
         gameModel.addListener(mainWindow);
         gameModel.addListener(winWindow);
         gameModel.addListener(loseWindow);
-        gameModel.addListener(highScoreController);
+        gameModel.addListener(recordService);
 
-        highScoreModel.addListener(highScoresWindow);
-        highScoreModel.addListener(inputView);
+        recordService.addListener(recordsWindow);
+        recordService.addListener(inputWindow);
     }
 
     private void setupListeners() {
@@ -59,7 +55,7 @@ public class AppConfig {
     }
 
     private void setupGameListeners() {
-        inputView.setInputListener(highScoreController);
+        inputWindow.setInputListener(recordService);
         mainWindow.setCellListener(gameController);
 
         winWindow.setNewGameListener(e -> gameModel.startNewGame(gameModel.getGameType()));
@@ -71,14 +67,14 @@ public class AppConfig {
     private void setupMenuActions() {
         mainWindow.setNewGameMenuAction(e -> gameModel.startNewGame(gameModel.getGameType()));
         mainWindow.setSettingsMenuAction(e -> settingsWindow.setVisible(true));
-        mainWindow.setHighScoresMenuAction(e -> highScoresWindow.setVisible(true));
+        mainWindow.setHighScoresMenuAction(e -> recordsWindow.setVisible(true));
         mainWindow.setExitMenuAction(e -> mainWindow.dispose());
 
         settingsWindow.setGameTypeListener(gameModel::startNewGame);
     }
 
     public void startApp() {
-        highScoreModel.notifyAllRecords();
+        recordService.notifyAllRecords();
         gameModel.startNewGame(GameType.NOVICE);
         mainWindow.setVisible(true);
     }

@@ -1,7 +1,7 @@
-package ru.shift.task3.minesweeper.view;
+package ru.shift.task3.minesweeper.listener;
 
 import ru.shift.task3.minesweeper.dto.AchievementDTO;
 
-public interface HighScoreInputListener {
+public interface RecordNameInputListener {
     void onNameInput(AchievementDTO record);
 }

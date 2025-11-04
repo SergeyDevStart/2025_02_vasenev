@@ -6,6 +6,5 @@ public enum GameEventType {
     NEW_GAME,
     CHANGE_MINES_COUNT,
     BOARD_UPDATED,
-    TIMER_TICK,
     TOGGLED_FLAG
 }

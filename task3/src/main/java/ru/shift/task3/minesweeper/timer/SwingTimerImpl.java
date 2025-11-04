@@ -1,5 +1,7 @@
 package ru.shift.task3.minesweeper.timer;
 
+import ru.shift.task3.minesweeper.listener.TimerListener;
+
 import javax.swing.*;
 import java.util.ArrayList;
 import java.util.List;

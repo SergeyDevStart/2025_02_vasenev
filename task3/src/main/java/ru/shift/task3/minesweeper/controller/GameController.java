@@ -1,5 +1,6 @@
 package ru.shift.task3.minesweeper.controller;
 
+import ru.shift.task3.minesweeper.listener.CellEventListener;
 import ru.shift.task3.minesweeper.model.GameModel;
 import ru.shift.task3.minesweeper.shared.ButtonType;
 

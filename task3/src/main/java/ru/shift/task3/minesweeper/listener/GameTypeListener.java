@@ -1,4 +1,4 @@
-package ru.shift.task3.minesweeper.view;
+package ru.shift.task3.minesweeper.listener;
 
 
 import ru.shift.task3.minesweeper.shared.GameType;

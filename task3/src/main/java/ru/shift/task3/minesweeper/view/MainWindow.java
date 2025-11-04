@@ -1,12 +1,12 @@
 package ru.shift.task3.minesweeper.view;
 
-import ru.shift.task3.minesweeper.controller.CellEventListener;
 import ru.shift.task3.minesweeper.dto.CellDTO;
 import ru.shift.task3.minesweeper.event.GameEvent;
-import ru.shift.task3.minesweeper.model.ModelEventListener;
+import ru.shift.task3.minesweeper.listener.CellEventListener;
+import ru.shift.task3.minesweeper.listener.ModelEventListener;
+import ru.shift.task3.minesweeper.listener.TimerListener;
 import ru.shift.task3.minesweeper.shared.ButtonType;
 import ru.shift.task3.minesweeper.shared.GameType;
-import ru.shift.task3.minesweeper.timer.TimerListener;
 
 import javax.swing.*;
 import java.awt.*;

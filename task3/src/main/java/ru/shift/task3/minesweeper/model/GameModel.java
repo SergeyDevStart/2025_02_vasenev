@@ -4,6 +4,7 @@ import ru.shift.task3.minesweeper.dto.AchievementDTO;
 import ru.shift.task3.minesweeper.event.BoardEvent;
 import ru.shift.task3.minesweeper.event.GameEvent;
 import ru.shift.task3.minesweeper.event.GameEventType;
+import ru.shift.task3.minesweeper.listener.ModelEventListener;
 import ru.shift.task3.minesweeper.shared.GameType;
 import ru.shift.task3.minesweeper.timer.GameTimer;
 
