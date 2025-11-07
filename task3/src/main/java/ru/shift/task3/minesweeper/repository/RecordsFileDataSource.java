@@ -17,6 +17,8 @@ import java.util.Map;
 public class RecordsFileDataSource {
     private static final Path FILE_PATH = Paths.get("highscores.json");
     private final ObjectMapper mapper = new ObjectMapper();
+    private static final String DEF_RECORD_NAME = "Player";
+    private static final int DEF_RECORD_VALUE = 999;
 
     public Map<GameType, AchievementDTO> loadFromFile() {
         try {
@@ -36,11 +38,9 @@ public class RecordsFileDataSource {
     }
 
     private Map<GameType, AchievementDTO> createDefaultRecords() {
-        String defaultRecordName = "Player";
-        int defaultRecordValue = 999;
         Map<GameType, AchievementDTO> defaultRecords = new EnumMap<>(GameType.class);
         for (GameType gameType : GameType.values()) {
-            defaultRecords.put(gameType, new AchievementDTO(gameType, defaultRecordName, defaultRecordValue));
+            defaultRecords.put(gameType, new AchievementDTO(gameType, DEF_RECORD_NAME, DEF_RECORD_VALUE));
         }
         saveRecords(defaultRecords);
         return defaultRecords;
