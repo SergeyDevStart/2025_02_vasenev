@@ -28,14 +28,6 @@ public class ChatServer {
         this.port = port;
         this.clients = new ConcurrentHashMap<>();
         this.pool = Executors.newCachedThreadPool();
-        setupShutdownHook();
-    }
-
-    private void setupShutdownHook() {
-        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-            log.info(() -> "Received shutdown signal");
-            shutdown();
-        }));
     }
 
     public boolean registerClient(String clientName, ClientHandler handler) {
@@ -96,7 +88,7 @@ public class ChatServer {
             Thread.currentThread().interrupt();
         }
 
-        clients.values().forEach(ClientHandler::initiateDisconnect);
+        clients.values().forEach(ClientHandler::handleDisconnect);
         clients.clear();
 
         log.info(() -> "Server shutdown complete.");

@@ -7,14 +7,12 @@ import ru.task6.common.Message;
 
 import java.io.*;
 import java.net.Socket;
-import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class ClientHandler implements Runnable {
     private static final Logger log = LogManager.getLogger(ClientHandler.class);
-    private static final Charset DEFAULT_CHARSET = StandardCharsets.UTF_8;
     private static final String DEFAULT_SERVER_NAME = "Server";
 
     private final Object writeLock = new Object();
@@ -35,8 +33,8 @@ public class ClientHandler implements Runnable {
     @Override
     public void run() {
         try {
-            in = new BufferedReader(new InputStreamReader(socket.getInputStream(), DEFAULT_CHARSET));
-            out = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream(), DEFAULT_CHARSET));
+            in = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
+            out = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8));
             String line;
             while ((line = in.readLine()) != null) {
                 Message message = JSONUtils.fromJson(line, Message.class);
@@ -45,7 +43,7 @@ public class ClientHandler implements Runnable {
         } catch (IOException e) {
             log.warn("Client: {} disconnected (IO).", currentClientName);
         } finally {
-            initiateDisconnect();
+            handleDisconnect();
         }
     }
 
@@ -63,20 +61,22 @@ public class ClientHandler implements Runnable {
 
         if (registerClientName == null || registerClientName.trim().isBlank()) {
             send(Message.error(DEFAULT_SERVER_NAME, "Invalid name."));
-            initiateDisconnect();
+            closeResources();
             return;
         }
 
 
         if (!chatServer.registerClient(registerClientName, this)) {
             send(Message.error(DEFAULT_SERVER_NAME, "Name already taken: " + registerClientName));
-            initiateDisconnect();
+            closeResources();
             return;
         }
 
         this.currentClientName = registerClientName;
 
         log.info(() -> "Client: " + currentClientName + " connected.");
+
+        send(Message.connectAck());
 
         Message responseMessage = Message.sendMessage(
                 DEFAULT_SERVER_NAME,
@@ -92,23 +92,6 @@ public class ClientHandler implements Runnable {
         chatServer.broadcast(message);
     }
 
-    private void handleDisconnect() {
-        if (currentClientName != null) {
-            Message responseMessage = Message.sendMessage(
-                    DEFAULT_SERVER_NAME,
-                    currentClientName +
-                            " left the chat"
-            );
-
-            chatServer.broadcast(responseMessage);
-            chatServer.removeClient(currentClientName);
-            chatServer.broadcastUserList();
-
-            log.info(() -> "Client: " + currentClientName + " disconnected.");
-            currentClientName = null;
-        }
-    }
-
     public void send(Message message) {
         synchronized (writeLock) {
             try {
@@ -118,16 +101,30 @@ public class ClientHandler implements Runnable {
                 out.flush();
             } catch (IOException e) {
                 log.error("Error sending message: {} {}", currentClientName, e.getMessage());
-                initiateDisconnect();
+                handleDisconnect();
             }
         }
     }
 
-    public void initiateDisconnect() {
+    public void handleDisconnect() {
         if (!isDisconnected.compareAndSet(false, true)) {
             return;
         }
-        handleDisconnect();
+        if (currentClientName != null) {
+            chatServer.broadcast(Message.sendMessage(
+                    DEFAULT_SERVER_NAME,
+                    currentClientName + " left the chat"
+            ));
+
+            chatServer.removeClient(currentClientName);
+            chatServer.broadcastUserList();
+
+            log.info("Client {} disconnected.", currentClientName);
+
+            send(Message.disconnect(DEFAULT_SERVER_NAME));
+
+            currentClientName = null;
+        }
         closeResources();
     }
 

@@ -63,6 +63,12 @@ public class Message {
         message.setUserNames(users);
         return message;
     }
+    public static Message connectAck() {
+        Message message = new Message();
+        message.setType(MessageType.CONNECT_ACK);
+        return message;
+    }
+
 
     public MessageType getType() {
         return type;
