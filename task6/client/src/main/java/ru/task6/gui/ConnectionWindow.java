@@ -1,10 +1,12 @@
 package ru.task6.gui;
 
+import ru.task6.controller.ChatUiActions;
+
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
-public class ConnectionWindow implements ChatClientEvents {
+public class ConnectionWindow  {
     private JFrame frame;
     private JTextField usernameField;
     private JTextField hostField;
@@ -15,6 +17,17 @@ public class ConnectionWindow implements ChatClientEvents {
 
     public void setActions(ChatUiActions actions) {
         this.actions = actions;
+    }
+
+    public void showWindow() {
+        if (frame == null) {
+            showConnectionWindow();
+        }
+        frame.setVisible(true);
+    }
+
+    public void hideWindow() {
+        if (frame != null) frame.setVisible(false);
     }
 
     public void showConnectionWindow() {
@@ -28,10 +41,10 @@ public class ConnectionWindow implements ChatClientEvents {
         frame.add(mainPanel);
 
         connectButton.addActionListener(e -> tryConnect());
-        frame.setVisible(true);
-        usernameField.requestFocus();
+    }
 
-        connectButton.setEnabled(true);
+    public void showError(String error) {
+        JOptionPane.showMessageDialog(frame, error, "Error", JOptionPane.ERROR_MESSAGE);
     }
 
     private JPanel createMainPanel() {
@@ -63,57 +76,28 @@ public class ConnectionWindow implements ChatClientEvents {
     }
 
     private void tryConnect() {
-        connectButton.setEnabled(false);
-
         String username = usernameField.getText().trim();
         String host = hostField.getText().trim();
         String portText = portField.getText().trim();
 
         if (username.isEmpty()) {
-            showError("Please enter username");
+            showError("Enter username");
             return;
         }
 
         if (host.isEmpty()) {
-            showError("Please enter host");
+            showError("Enter host");
             return;
         }
 
         int port;
         try {
             port = Integer.parseInt(portText);
-            if (port < 1 || port > 65535) {
-                throw new NumberFormatException();
-            }
-        } catch (NumberFormatException e) {
-            showError("Invalid port number. Please enter a number between 1 and 65535");
+        } catch (Exception e) {
+            showError("Invalid port");
             return;
         }
 
         actions.connect(username, host, port);
-    }
-
-    private void showError(String errorText) {
-        JOptionPane.showMessageDialog(frame, errorText, "Error", JOptionPane.ERROR_MESSAGE);
-        connectButton.setEnabled(true);
-    }
-
-    public void close() {
-        SwingUtilities.invokeLater(frame::dispose);
-    }
-
-    @Override
-    public void onConnected() {
-        SwingUtilities.invokeLater(frame::dispose);
-    }
-
-    @Override
-    public void onServerError(String error) {
-        SwingUtilities.invokeLater(() -> showError(error));
-    }
-
-    @Override
-    public void onConnectionError(String error) {
-        SwingUtilities.invokeLater(() -> showError(error));
     }
 }

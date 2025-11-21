@@ -1,5 +1,7 @@
 package ru.task6.gui;
 
+import ru.task6.controller.ChatUiActions;
+
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
@@ -9,11 +11,12 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-public class ChatUiWindow implements ChatClientEvents {
+public class ChatUiWindow {
     private JFrame frame;
     private JTextArea messageArea;
     private DefaultListModel<String> userListModel;
     private JTextField inputField;
+    private String userName = "User";
 
     private ChatUiActions actions;
 
@@ -21,7 +24,29 @@ public class ChatUiWindow implements ChatClientEvents {
         this.actions = actions;
     }
 
-    public void showChatGUI(String userName) {
+    public void setUserName(String name) {
+        this.userName = name;
+    }
+
+    public String getUserName() {
+        return userName;
+    }
+
+    public void showWindow(boolean sameUser) {
+        if (frame == null || !sameUser) {
+            showChatGUI();
+        }
+        frame.setVisible(true);
+        inputField.requestFocus();
+    }
+
+    public void hideWindow() {
+        if (frame != null) {
+            frame.setVisible(false);
+        }
+    }
+
+    public void showChatGUI() {
         frame = new JFrame("Chat - " + userName);
         frame.setSize(600, 500);
         frame.setLocationRelativeTo(null);
@@ -36,23 +61,33 @@ public class ChatUiWindow implements ChatClientEvents {
 
         JPanel containerPanel = createContainerPanel();
         frame.add(containerPanel);
-        frame.setVisible(true);
-        inputField.requestFocus();
+    }
+
+    public void addMessage(String user, String text, LocalDateTime time) {
+        String formatted = String.format("[%s] %s: %s%n",
+                time.format(DateTimeFormatter.ofPattern("HH:mm")),
+                user,
+                text);
+
+        messageArea.append(formatted);
+        messageArea.setCaretPosition(messageArea.getDocument().getLength());
+    }
+
+    public void updateUserList(List<String> users) {
+        userListModel.clear();
+        users.forEach(userListModel::addElement);
+    }
+
+    public void showError(String text) {
+        JOptionPane.showMessageDialog(frame, text, "Error", JOptionPane.ERROR_MESSAGE);
     }
 
     private JPanel createContainerPanel() {
         JPanel containerPanel = new JPanel(new BorderLayout());
         containerPanel.setBorder(new EmptyBorder(0, 0, 10, 0));
 
-        JPanel finalPanel = new JPanel(new BorderLayout());
-
-        JPanel mainPanel = createMainPanel();
-        JPanel inputPanel = createInputPanel();
-
-        finalPanel.add(mainPanel, BorderLayout.CENTER);
-        finalPanel.add(inputPanel, BorderLayout.SOUTH);
-
-        containerPanel.add(finalPanel, BorderLayout.CENTER);
+        containerPanel.add(createMainPanel(), BorderLayout.CENTER);
+        containerPanel.add(createInputPanel(), BorderLayout.SOUTH);
 
         return containerPanel;
     }
@@ -130,44 +165,5 @@ public class ChatUiWindow implements ChatClientEvents {
             actions.sendMessage(text);
             inputField.setText("");
         }
-    }
-
-    public void close() {
-        SwingUtilities.invokeLater(() -> {
-            if (frame != null) {
-                frame.dispose();
-            }
-        });
-    }
-
-    @Override
-    public void onChatMessage(String userName, String textMessage, LocalDateTime timestamp) {
-        String formatted = String.format("[%s] %s: %s%n",
-                timestamp.format(DateTimeFormatter.ofPattern("HH:mm:ss")),
-                userName,
-                textMessage);
-        SwingUtilities.invokeLater(() -> {
-            messageArea.append(formatted);
-            messageArea.setCaretPosition(messageArea.getDocument().getLength());
-        });
-    }
-
-    @Override
-    public void onUserList(List<String> users) {
-        SwingUtilities.invokeLater(() -> {
-            userListModel.clear();
-            users.forEach(userListModel::addElement);
-        });
-    }
-    @Override
-    public void onServerError(String errorText) {
-        SwingUtilities.invokeLater(() ->
-                JOptionPane.showMessageDialog(frame, errorText, "Server Error", JOptionPane.ERROR_MESSAGE));
-    }
-
-
-    @Override
-    public void onDisconnected() {
-        SwingUtilities.invokeLater(frame::dispose);
     }
 }

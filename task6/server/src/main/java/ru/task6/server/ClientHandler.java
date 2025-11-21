@@ -23,7 +23,7 @@ public class ClientHandler implements Runnable {
     private BufferedReader in;
     private BufferedWriter out;
 
-    private String currentClientName;
+    private volatile String currentClientName;
 
     public ClientHandler(Socket socket, ChatServer chatServer) {
         this.socket = socket;
@@ -35,11 +35,13 @@ public class ClientHandler implements Runnable {
         try {
             in = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
             out = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8));
+
             String line;
             while ((line = in.readLine()) != null) {
                 Message message = JSONUtils.fromJson(line, Message.class);
                 handleTypeMessage(message);
             }
+
         } catch (IOException e) {
             log.warn("Client: {} disconnected (IO).", currentClientName);
         } finally {
@@ -48,7 +50,9 @@ public class ClientHandler implements Runnable {
     }
 
     private void handleTypeMessage(Message message) {
-        if (message.getType() == null) return;
+        if (message.getType() == null) {
+            return;
+        }
         switch (message.getType()) {
             case CONNECT -> handleConnect(message);
             case MESSAGE -> handleChatMessage(message);
@@ -61,14 +65,11 @@ public class ClientHandler implements Runnable {
 
         if (registerClientName == null || registerClientName.trim().isBlank()) {
             send(Message.error(DEFAULT_SERVER_NAME, "Invalid name."));
-            closeResources();
             return;
         }
-
-
         if (!chatServer.registerClient(registerClientName, this)) {
             send(Message.error(DEFAULT_SERVER_NAME, "Name already taken: " + registerClientName));
-            closeResources();
+            handleDisconnect();
             return;
         }
 
@@ -119,7 +120,7 @@ public class ClientHandler implements Runnable {
             chatServer.removeClient(currentClientName);
             chatServer.broadcastUserList();
 
-            log.info("Client {} disconnected.", currentClientName);
+            log.info(() -> "Client: " + currentClientName + " disconnected.");
 
             send(Message.disconnect(DEFAULT_SERVER_NAME));
 

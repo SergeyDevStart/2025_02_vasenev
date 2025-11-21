@@ -1,31 +1,32 @@
 package ru.task6.client;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import ru.task6.common.JSONUtils;
 import ru.task6.common.Message;
-import ru.task6.gui.ChatClientEvents;
+import ru.task6.presenter.ChatClientEvents;
 
 import java.io.*;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
 
 public class ChatClient {
     private static final Logger log = LogManager.getLogger(ChatClient.class);
 
+    private final AtomicReference<ClientState> state = new AtomicReference<>(ClientState.DISCONNECTED);
     private final List<ChatClientEvents> listeners = new CopyOnWriteArrayList<>();
     private final Object sendLock = new Object();
 
     private Socket socket;
     private BufferedReader in;
     private BufferedWriter out;
-
     private Thread listenerThread;
+
     private String clientName;
 
     public void addListener(ChatClientEvents listener) {
@@ -33,6 +34,10 @@ public class ChatClient {
     }
 
     public void connect(String clientName, String host, int port) {
+        if (!state.compareAndSet(ClientState.DISCONNECTED, ClientState.CONNECTING)) {
+            return;
+        }
+
         this.clientName = clientName;
 
         try {
@@ -56,52 +61,65 @@ public class ChatClient {
         send(Message.sendMessage(clientName, text));
     }
 
+    public void disconnect() {
+        ClientState currentState = state.get();
+        if (currentState == ClientState.DISCONNECTED || currentState == ClientState.DISCONNECTING) {
+            return;
+        }
+        state.set(ClientState.DISCONNECTING);
+
+        if (currentState == ClientState.CONNECTED) {
+            send(Message.disconnect(clientName));
+        } else {
+            closeConnect();
+        }
+    }
+
     private void startListening() {
+        stopListenerThread();
+
         listenerThread = new Thread(() -> {
             try {
                 String line;
                 while ((line = in.readLine()) != null) {
-                    try {
-                        Message message = JSONUtils.fromJson(line, Message.class);
-
-                        switch (message.getType()) {
-                            case CONNECT_ACK -> notifyListeners(ChatClientEvents::onConnected);
-                            case USER_LIST -> notifyListeners(listener ->
-                                    listener.onUserList(message.getUserNames())
-                            );
-                            case MESSAGE -> notifyListeners(listener ->
-                                    listener.onChatMessage(
-                                            message.getUserName(),
-                                            message.getText(),
-                                            message.getCreated()
-                                    ));
-                            case ERROR -> notifyListeners(listener ->
-                                    listener.onServerError(message.getText())
-                            );
-                            case DISCONNECT -> closeConnect();
-                        }
-
-                    } catch (JsonProcessingException e) {
-                        log.warn(() -> "Invalid JSON from server.");
-                    }
+                    Message message = JSONUtils.fromJson(line, Message.class);
+                    handleMessage(message);
                 }
             } catch (IOException e) {
-                log.error("Listener stopped unexpectedly: {}", e.getMessage());
-                notifyListeners(listener ->
-                        listener.onConnectionError("Connection lost: " + e.getMessage()));
+                log.warn("Listener stopped: {}", e.getMessage());
+                ClientState currentState = state.get();
+                if (currentState == ClientState.CONNECTED || currentState == ClientState.CONNECTING) {
+                    notifyListeners(listener -> listener.onConnectionError("Connection lost: " + e.getMessage()));
+                }
+            } finally {
                 closeConnect();
             }
         });
+
         listenerThread.start();
     }
 
-    public void disconnect() {
-        send(Message.disconnect(clientName));
-        closeConnect();
-    }
-
-    private void notifyListeners(Consumer<ChatClientEvents> consumer) {
-        listeners.forEach(consumer);
+    private void handleMessage(Message message) {
+        switch (message.getType()) {
+            case CONNECT_ACK -> {
+                state.set(ClientState.CONNECTED);
+                notifyListeners(listener -> listener.onConnected(clientName));
+            }
+            case USER_LIST -> notifyListeners(listener ->
+                    listener.onUserList(message.getUserNames())
+            );
+            case MESSAGE -> notifyListeners(listener ->
+                    listener.onChatMessage(
+                            message.getUserName(),
+                            message.getText(),
+                            message.getCreated()
+                    ));
+            case ERROR -> {
+                notifyListeners(l -> l.onServerError(message.getText()));
+                closeConnect();
+            }
+            case DISCONNECT -> closeConnect();
+        }
     }
 
     private void send(Message message) {
@@ -117,20 +135,46 @@ public class ChatClient {
                 out.newLine();
                 out.flush();
             } catch (IOException e) {
-                notifyListeners(l -> l.onConnectionError("Error sending message: " + e.getMessage()));
+                log.error("Error sending message: {}", e.getMessage());
                 closeConnect();
             }
         }
     }
 
     private void closeConnect() {
+        ClientState prevState = state.getAndSet(ClientState.DISCONNECTED);
+
+        if (prevState == ClientState.DISCONNECTED) {
+            return;
+        }
+
+        closeResources();
+        stopListenerThread();
+        notifyListeners(ChatClientEvents::onDisconnected);
+        log.info("Client {} disconnected.", clientName);
+    }
+
+    private void notifyListeners(Consumer<ChatClientEvents> consumer) {
+        listeners.forEach(consumer);
+    }
+
+    private void closeResources() {
         try {
+            if (in != null) {
+                in.close();
+            }
+            if(out != null) {
+                out.close();
+            }
             if (socket != null && !socket.isClosed()) {
                 socket.close();
             }
         } catch (IOException ignored) {
             log.error("Error closing client socket.");
         }
+    }
+
+    private void stopListenerThread() {
         if (listenerThread != null && listenerThread.isAlive()) {
             try {
                 listenerThread.join(1000);
@@ -138,7 +182,5 @@ public class ChatClient {
                 Thread.currentThread().interrupt();
             }
         }
-        notifyListeners(ChatClientEvents::onDisconnected);
-        log.info("Client {} disconnected.", clientName);
     }
 }

@@ -1,4 +1,4 @@
-package ru.task6.gui;
+package ru.task6.controller;
 
 public interface ChatUiActions {
     void connect(String username, String host, int port);

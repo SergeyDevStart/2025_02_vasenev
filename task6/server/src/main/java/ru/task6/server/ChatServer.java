@@ -30,25 +30,6 @@ public class ChatServer {
         this.pool = Executors.newCachedThreadPool();
     }
 
-    public boolean registerClient(String clientName, ClientHandler handler) {
-        return clients.putIfAbsent(clientName, handler) == null;
-    }
-
-    public void broadcast(Message message) {
-        clients.values().forEach(client -> client.send(message));
-    }
-
-    public void removeClient(String clientName) {
-        clients.remove(clientName);
-    }
-
-    public void broadcastUserList() {
-        List<String> userList = new ArrayList<>(clients.keySet());
-        Message listMessage = Message.userList(userList);
-        listMessage.setUserName(DEFAULT_SERVER_NAME);
-        broadcast(listMessage);
-    }
-
     public void start() {
         isRunning = true;
         try {
@@ -64,6 +45,25 @@ public class ChatServer {
         } finally {
             shutdown();
         }
+    }
+
+    public boolean registerClient(String clientName, ClientHandler handler) {
+        return clients.putIfAbsent(clientName, handler) == null;
+    }
+
+    public void removeClient(String clientName) {
+        clients.remove(clientName);
+    }
+
+    public void broadcast(Message message) {
+        clients.values().forEach(client -> client.send(message));
+    }
+
+    public void broadcastUserList() {
+        List<String> userList = new ArrayList<>(clients.keySet());
+        Message listMessage = Message.userList(userList);
+        listMessage.setUserName(DEFAULT_SERVER_NAME);
+        broadcast(listMessage);
     }
 
     private void shutdown() {
