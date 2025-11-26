@@ -39,6 +39,7 @@ public class ChatClient {
         }
 
         this.clientName = clientName;
+        boolean connectSuccess = false;
 
         try {
             socket = new Socket(host, port);
@@ -48,11 +49,15 @@ public class ChatClient {
             startListening();
 
             send(Message.connect(clientName));
+            connectSuccess = true;
 
         } catch (IOException e) {
             log.error("Failed to connect {}: {}", clientName, e.getMessage());
             notifyListeners(listener -> listener.onConnectionError("Failed to connect: " + e.getMessage()));
-            closeConnect();
+        } finally {
+            if (!connectSuccess) {
+                closeConnect();
+            }
         }
     }
 
@@ -76,8 +81,6 @@ public class ChatClient {
     }
 
     private void startListening() {
-        stopListenerThread();
-
         listenerThread = new Thread(() -> {
             try {
                 String line;
@@ -149,7 +152,9 @@ public class ChatClient {
         }
 
         closeResources();
+
         stopListenerThread();
+
         notifyListeners(ChatClientEvents::onDisconnected);
         log.info("Client {} disconnected.", clientName);
     }
@@ -163,14 +168,24 @@ public class ChatClient {
             if (in != null) {
                 in.close();
             }
-            if(out != null) {
+        } catch (IOException e) {
+            log.error("Error closing input stream", e);
+        }
+
+        try {
+            if (out != null) {
                 out.close();
             }
+        } catch (IOException e) {
+            log.error("Error closing output stream", e);
+        }
+
+        try {
             if (socket != null && !socket.isClosed()) {
                 socket.close();
             }
-        } catch (IOException ignored) {
-            log.error("Error closing client socket.");
+        } catch (IOException e) {
+            log.error("Error closing socket", e);
         }
     }
 

@@ -43,7 +43,8 @@ public class ClientHandler implements Runnable {
             }
 
         } catch (IOException e) {
-            log.warn("Client: {} disconnected (IO).", currentClientName);
+            log.warn("Client: {} disconnected (IO).",
+                    currentClientName != null ? currentClientName : socket.getRemoteSocketAddress());
         } finally {
             handleDisconnect();
         }
@@ -111,6 +112,11 @@ public class ClientHandler implements Runnable {
         if (!isDisconnected.compareAndSet(false, true)) {
             return;
         }
+
+        if (out != null) {
+            send(Message.disconnect(DEFAULT_SERVER_NAME));
+        }
+
         if (currentClientName != null) {
             chatServer.broadcast(Message.sendMessage(
                     DEFAULT_SERVER_NAME,
@@ -122,8 +128,6 @@ public class ClientHandler implements Runnable {
 
             log.info(() -> "Client: " + currentClientName + " disconnected.");
 
-            send(Message.disconnect(DEFAULT_SERVER_NAME));
-
             currentClientName = null;
         }
         closeResources();
@@ -134,14 +138,24 @@ public class ClientHandler implements Runnable {
             if (in != null) {
                 in.close();
             }
+        } catch (IOException e) {
+            log.error("Error closing input stream", e);
+        }
+
+        try {
             if (out != null) {
                 out.close();
             }
-            if (socket != null) {
+        } catch (IOException e) {
+            log.error("Error closing output stream", e);
+        }
+
+        try {
+            if (socket != null && !socket.isClosed()) {
                 socket.close();
             }
-        } catch (IOException ignored) {
-            log.error("Error closing socket.");
+        } catch (IOException e) {
+            log.error("Error closing socket", e);
         }
     }
 }
