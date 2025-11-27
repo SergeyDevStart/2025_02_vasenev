@@ -4,6 +4,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import ru.task6.common.JSONUtils;
 import ru.task6.common.Message;
+import ru.task6.common.MessageType;
 import ru.task6.presenter.ChatClientEvents;
 
 import java.io.*;
@@ -48,7 +49,12 @@ public class ChatClient {
 
             startListening();
 
-            send(Message.connect(clientName));
+            send(Message.builder()
+                    .type(MessageType.CONNECT)
+                    .userName(clientName)
+                    .build()
+            );
+
             connectSuccess = true;
 
         } catch (IOException e) {
@@ -63,7 +69,12 @@ public class ChatClient {
 
     public void sendMessageToChat(String text) {
         if (text == null || text.isBlank()) return;
-        send(Message.sendMessage(clientName, text));
+        send(Message.builder()
+                .type(MessageType.MESSAGE)
+                .userName(clientName)
+                .textMessage(text)
+                .build()
+        );
     }
 
     public void disconnect() {
@@ -74,7 +85,7 @@ public class ChatClient {
         state.set(ClientState.DISCONNECTING);
 
         if (currentState == ClientState.CONNECTED) {
-            send(Message.disconnect(clientName));
+            send(Message.builder().type(MessageType.DISCONNECT).build());
         } else {
             closeConnect();
         }
@@ -104,11 +115,11 @@ public class ChatClient {
 
     private void handleMessage(Message message) {
         switch (message.getType()) {
-            case CONNECT_ACK -> {
+            case SYSTEM_CONNECT_ACK -> {
                 state.set(ClientState.CONNECTED);
                 notifyListeners(listener -> listener.onConnected(clientName));
             }
-            case USER_LIST -> notifyListeners(listener ->
+            case SYSTEM_USER_LIST -> notifyListeners(listener ->
                     listener.onUserList(message.getUserNames())
             );
             case MESSAGE -> notifyListeners(listener ->
@@ -117,7 +128,9 @@ public class ChatClient {
                             message.getText(),
                             message.getCreated()
                     ));
-            case ERROR -> {
+            case SYSTEM_MESSAGE -> notifyListeners(listener ->
+                    listener.onSystemMessage(message.getText(), message.getCreated()));
+            case SYSTEM_ERROR -> {
                 notifyListeners(l -> l.onServerError(message.getText()));
                 closeConnect();
             }

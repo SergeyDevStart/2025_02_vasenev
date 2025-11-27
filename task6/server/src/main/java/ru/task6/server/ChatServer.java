@@ -3,6 +3,7 @@ package ru.task6.server;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import ru.task6.common.Message;
+import ru.task6.common.MessageType;
 
 import java.io.IOException;
 import java.net.ServerSocket;
@@ -16,7 +17,6 @@ import java.util.concurrent.TimeUnit;
 
 public class ChatServer {
     private static final Logger log = LogManager.getLogger(ChatServer.class);
-    private static final String DEFAULT_SERVER_NAME = "Server";
 
     private ServerSocket serverSocket;
     private final ConcurrentHashMap<String, ClientHandler> clients;
@@ -61,9 +61,27 @@ public class ChatServer {
 
     public void broadcastUserList() {
         List<String> userList = new ArrayList<>(clients.keySet());
-        Message listMessage = Message.userList(userList);
-        listMessage.setUserName(DEFAULT_SERVER_NAME);
-        broadcast(listMessage);
+        broadcast(Message.builder().
+                type(MessageType.SYSTEM_USER_LIST).
+                userNames(userList)
+                .build()
+        );
+    }
+
+    public void notifyUserJoined(String userName) {
+        broadcast(Message.builder()
+                .type(MessageType.SYSTEM_MESSAGE)
+                .textMessage(userName + " joined the chat")
+                .build());
+        broadcastUserList();
+    }
+
+    public void notifyUserLeft(String userName) {
+        broadcast(Message.builder()
+                .type(MessageType.SYSTEM_MESSAGE)
+                .textMessage(userName + " left the chat")
+                .build());
+        broadcastUserList();
     }
 
     private void shutdown() {

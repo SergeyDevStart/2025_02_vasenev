@@ -11,4 +11,5 @@ public interface ChatClientEvents {
     void onChatMessage(String userName, String text, LocalDateTime timestamp);
     void onUserList(List<String> users);
     void onServerError(String error);
+    void onSystemMessage(String text, LocalDateTime timestamp);
 }

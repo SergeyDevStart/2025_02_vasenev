@@ -4,6 +4,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import ru.task6.common.JSONUtils;
 import ru.task6.common.Message;
+import ru.task6.common.MessageType;
 
 import java.io.*;
 import java.net.Socket;
@@ -13,7 +14,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 public class ClientHandler implements Runnable {
     private static final Logger log = LogManager.getLogger(ClientHandler.class);
-    private static final String DEFAULT_SERVER_NAME = "Server";
 
     private final Object writeLock = new Object();
     private final AtomicBoolean isDisconnected = new AtomicBoolean(false);
@@ -65,11 +65,19 @@ public class ClientHandler implements Runnable {
         String registerClientName = requestMessage.getUserName();
 
         if (registerClientName == null || registerClientName.trim().isBlank()) {
-            send(Message.error(DEFAULT_SERVER_NAME, "Invalid name."));
+            send(Message.builder()
+                    .type(MessageType.SYSTEM_ERROR)
+                    .textMessage("Invalid name.")
+                    .build()
+            );
             return;
         }
         if (!chatServer.registerClient(registerClientName, this)) {
-            send(Message.error(DEFAULT_SERVER_NAME, "Name already taken: " + registerClientName));
+            send(Message.builder()
+                    .type(MessageType.SYSTEM_ERROR)
+                    .textMessage("Name already taken: " + registerClientName)
+                    .build()
+            );
             handleDisconnect();
             return;
         }
@@ -78,20 +86,19 @@ public class ClientHandler implements Runnable {
 
         log.info(() -> "Client: " + currentClientName + " connected.");
 
-        send(Message.connectAck());
+        send(Message.builder().type(MessageType.SYSTEM_CONNECT_ACK).build());
 
-        Message responseMessage = Message.sendMessage(
-                DEFAULT_SERVER_NAME,
-                currentClientName + " joined the chat"
-        );
-        chatServer.broadcast(responseMessage);
-        chatServer.broadcastUserList();
+        chatServer.notifyUserJoined(currentClientName);
     }
 
     private void handleChatMessage(Message message) {
-        message.setUserName(currentClientName);
-        message.setCreated(LocalDateTime.now());
-        chatServer.broadcast(message);
+        chatServer.broadcast(Message.builder()
+                .type(MessageType.MESSAGE)
+                .userName(currentClientName)
+                .textMessage(message.getText())
+                .timestamp(LocalDateTime.now())
+                .build()
+        );
     }
 
     public void send(Message message) {
@@ -114,17 +121,12 @@ public class ClientHandler implements Runnable {
         }
 
         if (out != null) {
-            send(Message.disconnect(DEFAULT_SERVER_NAME));
+            send(Message.builder().type(MessageType.DISCONNECT).build());
         }
 
         if (currentClientName != null) {
-            chatServer.broadcast(Message.sendMessage(
-                    DEFAULT_SERVER_NAME,
-                    currentClientName + " left the chat"
-            ));
-
+            chatServer.notifyUserLeft(currentClientName);
             chatServer.removeClient(currentClientName);
-            chatServer.broadcastUserList();
 
             log.info(() -> "Client: " + currentClientName + " disconnected.");
 

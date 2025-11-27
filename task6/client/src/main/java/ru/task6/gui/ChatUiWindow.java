@@ -17,6 +17,7 @@ public class ChatUiWindow {
     private DefaultListModel<String> userListModel;
     private JTextField inputField;
     private String userName = "User";
+    private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     private ChatUiActions actions;
 
@@ -65,8 +66,17 @@ public class ChatUiWindow {
 
     public void addMessage(String user, String text, LocalDateTime time) {
         String formatted = String.format("[%s] %s: %s%n",
-                time.format(DateTimeFormatter.ofPattern("HH:mm")),
+                time.format(formatter),
                 user,
+                text);
+
+        messageArea.append(formatted);
+        messageArea.setCaretPosition(messageArea.getDocument().getLength());
+    }
+
+    public void addSystemMessage(String text, LocalDateTime time) {
+        String formatted = String.format("[%s] \uD83C\uDF10: %s%n",
+                time.format(formatter),
                 text);
 
         messageArea.append(formatted);

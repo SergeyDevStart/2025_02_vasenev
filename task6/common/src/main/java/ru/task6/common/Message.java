@@ -18,95 +18,62 @@ public class Message {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm")
     private LocalDateTime created = LocalDateTime.now();
 
-    public Message() {
+    private Message() { }
+
+    public static Builder builder() {
+        return new Builder();
     }
 
-    public Message(MessageType type, String userName, String text) {
-        this.type = type;
-        this.userName = userName;
-        this.text = text;
-    }
+    public static class Builder {
+        private final Message message = new Message();
 
-    public static Message connect(String userName) {
-        Message message = new Message();
-        message.setType(MessageType.CONNECT);
-        message.setUserName(userName);
-        return message;
-    }
+        public Message build() {
+            return message;
+        }
 
-    public static Message sendMessage(String userName, String text) {
-        Message message = new Message();
-        message.setType(MessageType.MESSAGE);
-        message.setUserName(userName);
-        message.setText(text);
-        return message;
-    }
+        public Builder type(MessageType type) {
+            message.type = type;
+            return this;
+        }
 
-    public static Message disconnect(String userName) {
-        Message message = new Message();
-        message.setType(MessageType.DISCONNECT);
-        message.setUserName(userName);
-        return message;
-    }
+        public Builder userName(String userName) {
+            message.userName = userName;
+            return this;
+        }
 
-    public static Message error(String userName, String text) {
-        Message message = new Message();
-        message.setType(MessageType.ERROR);
-        message.setUserName(userName);
-        message.setText(text);
-        return message;
-    }
+        public Builder textMessage(String text) {
+            message.text = text;
+            return this;
+        }
 
-    public static Message userList(List<String> users) {
-        Message message = new Message();
-        message.setType(MessageType.USER_LIST);
-        message.setUserNames(users);
-        return message;
-    }
-    public static Message connectAck() {
-        Message message = new Message();
-        message.setType(MessageType.CONNECT_ACK);
-        return message;
-    }
+        public Builder userNames(List<String> userNames) {
+            message.userNames = userNames;
+            return this;
+        }
 
+        public Builder timestamp(LocalDateTime timestamp) {
+            message.created = timestamp;
+            return this;
+        }
+    }
 
     public MessageType getType() {
         return type;
-    }
-
-    public void setType(MessageType type) {
-        this.type = type;
     }
 
     public String getUserName() {
         return userName;
     }
 
-    public void setUserName(String userName) {
-        this.userName = userName;
-    }
-
     public String getText() {
         return text;
-    }
-
-    public void setText(String text) {
-        this.text = text;
-    }
-
-    public LocalDateTime getCreated() {
-        return created;
-    }
-
-    public void setCreated(LocalDateTime created) {
-        this.created = created;
     }
 
     public List<String> getUserNames() {
         return userNames;
     }
 
-    public void setUserNames(List<String> userNames) {
-        this.userNames = userNames;
+    public LocalDateTime getCreated() {
+        return created;
     }
 }

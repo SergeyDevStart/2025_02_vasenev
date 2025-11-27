@@ -52,12 +52,17 @@ public class GUIPresenter implements ChatClientEvents {
     }
 
     @Override
-    public void onChatMessage(String userName, String text, LocalDateTime time) {
-        SwingUtilities.invokeLater(() -> chatWindow.addMessage(userName, text, time));
+    public void onChatMessage(String userName, String text, LocalDateTime timestamp) {
+        SwingUtilities.invokeLater(() -> chatWindow.addMessage(userName, text, timestamp));
     }
 
     @Override
     public void onUserList(List<String> users) {
         SwingUtilities.invokeLater(() -> chatWindow.updateUserList(users));
+    }
+
+    @Override
+    public void onSystemMessage(String text, LocalDateTime timestamp) {
+        SwingUtilities.invokeLater(() -> chatWindow.addSystemMessage(text, timestamp));
     }
 }
